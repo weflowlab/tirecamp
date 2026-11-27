@@ -17,6 +17,7 @@ export default function PeriodBar({
   today,
   keep = {},
   exportHref,
+  allLabel,
 }: {
   basePath: string;
   period: Period;
@@ -24,6 +25,8 @@ export default function PeriodBar({
   keep?: Record<string, string>;
   /** 엑셀 다운로드 링크 (없으면 버튼 숨김) */
   exportHref?: string;
+  /** 맨 끝 칩("전체")의 이름을 바꿀 때 — 방문자 통계는 "최근 90일" */
+  allLabel?: string;
 }) {
   const router = useRouter();
   const [spinning, setSpinning] = useState(false);
@@ -49,7 +52,7 @@ export default function PeriodBar({
         <div className="flex flex-wrap gap-[6px]">
           {RANGES.map(([k, label]) => (
             <Chip key={k} href={href({ range: k })} active={period.range === k}>
-              {label}
+              {k === "all" && allLabel ? allLabel : label}
             </Chip>
           ))}
         </div>

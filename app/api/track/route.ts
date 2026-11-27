@@ -1,4 +1,5 @@
-import { detectAppSource, detectDevice, isBot, normalizeSource, recordPageView, setDuration } from "@/lib/analytics";
+import { after } from "next/server";
+import { detectAppSource, detectDevice, isBot, normalizeSource, pruneOldPageViews, recordPageView, setDuration } from "@/lib/analytics";
 import { clean } from "@/lib/store";
 
 /**
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
       campaign: clean(body.utmCampaign, 100),
       device: detectDevice(ua),
     });
+    // 1년이 지난 방문 기록 지우기 — 응답을 보낸 뒤에, 하루에 한 번만 실제로 실행된다
+    after(() => pruneOldPageViews());
     return Response.json({ id });
   } catch {
     return Response.json({ ok: false }, { status: 500 });

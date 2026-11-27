@@ -17,7 +17,10 @@ type Props = { searchParams: Promise<{ range?: string; from?: string; to?: strin
 export default async function AdminStats({ searchParams }: Props) {
   const sp = await searchParams;
   const today = kstDate();
-  const period = resolvePeriod(sp, today, "today", await firstRecordedDay());
+  // 맨 끝 칩은 "최근 90일" — 기록이 시작된 날과 90일 전 가운데 더 가까운 날부터 본다
+  const first = await firstRecordedDay();
+  const ninetyAgo = shiftDay(today, -89);
+  const period = resolvePeriod(sp, today, "today", first > ninetyAgo ? first : ninetyAgo);
   const { from, to } = period;
   const days = listDays(from, to);
   const rows = await readRange(from, to);
@@ -35,7 +38,7 @@ export default async function AdminStats({ searchParams }: Props) {
     <div>
       <PageHead eyebrow="Analytics" title="방문자 통계 · 유입 관리" desc="홈페이지에 들어온 방문자를 기기 기준 하루 1명으로 셉니다." />
 
-      <PeriodBar basePath="/admin/stats" period={period} today={today} />
+      <PeriodBar basePath="/admin/stats" period={period} today={today} allLabel="최근 90일" />
 
       {/* 숫자 타일 4개 */}
       <div className="grid grid-cols-4 gap-[12px] max-pc:grid-cols-2">
